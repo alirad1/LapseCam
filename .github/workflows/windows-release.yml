@@ -1,0 +1,87 @@
+# Builds the Windows installer and portable exe on a GitHub-hosted runner and,
+# once SignPath is set up, sends them to SignPath Foundation for code signing.
+#
+# Runs when a version tag (v1.3.0, ...) is pushed, or by hand from the Actions
+# tab. Every signing request waits for a manual approval in SignPath, so after
+# starting this, approve the request at app.signpath.io; the job picks the
+# signed files back up and attaches them to the run as an artifact.
+#
+# Until the SIGNPATH_API_TOKEN secret exists, the signing steps are skipped and
+# the run just produces the unsigned build. Setup: see "Code signing" in README.
+
+name: Windows release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build-and-sign:
+    runs-on: windows-latest
+    env:
+      SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build unsigned installer and portable exe
+        run: npm run dist
+        env:
+          # Signing happens at SignPath, never on the runner.
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Read version
+        id: version
+        shell: bash
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Upload unsigned build
+        id: upload-unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: LapseCam-${{ steps.version.outputs.version }}-windows-unsigned
+          path: |
+            dist/LapseCam-*-setup.exe
+            dist/LapseCam-*-portable.exe
+          if-no-files-found: error
+
+      - name: Sign with SignPath (waits for approval)
+        if: env.SIGNPATH_API_TOKEN != ''
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          # Approval is manual, so give it up to an hour.
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed
+          parameters: |
+            version: ${{ toJSON(steps.version.outputs.version) }}
+
+      - name: Checksums for the signed files
+        if: env.SIGNPATH_API_TOKEN != ''
+        shell: bash
+        working-directory: signed
+        run: sha256sum --binary *.exe > SHA256SUMS.txt && cat SHA256SUMS.txt
+
+      - name: Upload signed build
+        if: env.SIGNPATH_API_TOKEN != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: LapseCam-${{ steps.version.outputs.version }}-windows-signed
+          path: signed/
+          if-no-files-found: error

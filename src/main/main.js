@@ -2,7 +2,7 @@
 
 const {
   app, BrowserWindow, ipcMain, dialog, desktopCapturer, screen, shell, Menu, session,
-  powerSaveBlocker
+  powerSaveBlocker, systemPreferences, nativeImage
 } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -10,6 +10,8 @@ const fs = require('fs');
 const { getSettings, saveSettings } = require('./store');
 const { encode } = require('./encoder');
 const { checkForUpdates, checkNow } = require('./updater');
+
+const isMac = process.platform === 'darwin';
 
 // Keeps the display awake while recording. Tracked by id so repeated
 // start/stop calls never stack multiple blockers.
@@ -36,9 +38,88 @@ let overlayWin = null;
 let currentSessionDir = null;
 
 function getAppIcon() {
+  // macOS takes the app icon from the bundle (.icns), not the window.
+  if (isMac) return undefined;
   const packaged = path.join(process.resourcesPath, 'icon.ico');
   if (app.isPackaged && fs.existsSync(packaged)) return packaged;
   return path.join(__dirname, '..', '..', 'build', 'icon.ico');
+}
+
+// In development there's no bundle, so give the Dock the same icon.
+function setDevDockIcon() {
+  if (!isMac || app.isPackaged || !app.dock) return;
+  const png = path.join(__dirname, '..', '..', 'build', 'icon.png');
+  if (fs.existsSync(png)) app.dock.setIcon(nativeImage.createFromPath(png));
+}
+
+// Native menu bar for macOS. On Windows the app draws its own File/Help menu
+// in the window; on macOS that in-window menu is hidden and these items send
+// the same actions to the renderer instead.
+function sendMenuAction(action) {
+  if (mainWin && !mainWin.isDestroyed()) {
+    mainWin.webContents.send('menu:action', action);
+  } else if (action === 'about' || action === 'settings') {
+    createMainWindow();
+  }
+}
+
+// Rebuilt whenever the renderer's recording state changes, so the File
+// items' enabled state and the Pause/Resume label stay in step with the UI.
+function buildMacMenu(recState = 'idle') {
+  const active = recState === 'recording' || recState === 'paused';
+  const item = (id, label, action, extra = {}) => ({
+    id, label, click: () => sendMenuAction(action), ...extra
+  });
+  const template = [
+    {
+      label: app.name,
+      submenu: [
+        item('about', 'About LapseCam', 'about'),
+        item('update', 'Check for Updates…', 'update'),
+        { type: 'separator' },
+        item('settings', 'Settings…', 'settings', { accelerator: 'Cmd+,' }),
+        { type: 'separator' },
+        { role: 'services' },
+        { type: 'separator' },
+        { role: 'hide' },
+        { role: 'hideOthers' },
+        { role: 'unhide' },
+        { type: 'separator' },
+        { role: 'quit' }
+      ]
+    },
+    {
+      label: 'File',
+      submenu: [
+        item('start', 'Start Recording', 'start', { enabled: recState === 'idle' }),
+        item('pause', recState === 'paused' ? 'Resume Recording' : 'Pause Recording', 'pause',
+          { enabled: active }),
+        // "&&" renders a literal "&" (a single one is eaten as a mnemonic).
+        item('stop', 'Stop && Save', 'stop', { enabled: active }),
+        { type: 'separator' },
+        item('recordings', 'Show Recordings', 'recordings'),
+        { type: 'separator' },
+        { role: 'close' }
+      ]
+    },
+    { role: 'editMenu' },
+    { role: 'windowMenu' },
+    {
+      role: 'help',
+      submenu: [
+        item('website', 'Visit Website', 'website'),
+        item('github', 'View on GitHub', 'github')
+      ]
+    }
+  ];
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
+
+let lastMenuState = null;
+function updateMacMenuState({ recState } = {}) {
+  if (!isMac || !recState || recState === lastMenuState) return;
+  lastMenuState = recState;
+  buildMacMenu(recState);
 }
 
 function createMainWindow() {
@@ -89,6 +170,7 @@ function createOverlay() {
     }
   });
   overlayWin.setAlwaysOnTop(true, 'screen-saver');
+  if (isMac) overlayWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   overlayWin.setContentProtection(true);
   overlayWin.loadFile(path.join(__dirname, '..', 'renderer', 'overlay.html'));
   overlayWin.on('closed', () => { overlayWin = null; });
@@ -184,6 +266,22 @@ function registerIpc() {
 
   ipcMain.handle('update:checkNow', () => checkNow());
   ipcMain.handle('app:version', () => app.getVersion());
+
+  ipcMain.on('menu:state', (_e, state) => updateMacMenuState(state));
+
+  // macOS privacy permissions. Windows has no equivalent prompts, so these
+  // report "granted" there.
+  ipcMain.handle('permissions:screen', () =>
+    isMac ? systemPreferences.getMediaAccessStatus('screen') : 'granted'
+  );
+  ipcMain.handle('permissions:camera', async () =>
+    isMac ? systemPreferences.askForMediaAccess('camera') : true
+  );
+  ipcMain.handle('permissions:openScreenSettings', () =>
+    shell.openExternal(
+      'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture'
+    )
+  );
 }
 
 function runUpdateCheck() {
@@ -198,7 +296,12 @@ function runUpdateCheck() {
 }
 
 app.whenReady().then(() => {
-  Menu.setApplicationMenu(null);
+  if (isMac) {
+    buildMacMenu();
+    setDevDockIcon();
+  } else {
+    Menu.setApplicationMenu(null);
+  }
 
   session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => {
     cb(permission === 'media');

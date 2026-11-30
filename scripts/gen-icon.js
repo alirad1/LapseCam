@@ -11,15 +11,19 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
-// favicon.svg is authored on a 64x64 viewBox. Scale everything by K.
+// favicon.svg is authored on a 64x64 viewBox. Every drawing helper works on a
+// canvas { size, px } in canvas pixels; drawMark() maps the viewBox onto it.
 const VIEW = 64;
 const MASTER = 768;
-const K = MASTER / VIEW; // 12
-const px = new Uint8Array(MASTER * MASTER * 4);
 
-function put(x, y, r, g, b, a) {
-  if (x < 0 || y < 0 || x >= MASTER || y >= MASTER) return;
-  const i = (y * MASTER + x) * 4;
+function makeCanvas(size) {
+  return { size, px: new Uint8Array(size * size * 4) };
+}
+
+function put(cv, x, y, r, g, b, a) {
+  const { size, px } = cv;
+  if (x < 0 || y < 0 || x >= size || y >= size) return;
+  const i = (y * size + x) * 4;
   const na = a / 255;
   const oa = px[i + 3] / 255;
   const outA = na + oa * (1 - na);
@@ -31,7 +35,7 @@ function put(x, y, r, g, b, a) {
 }
 
 // Signed distance to a rounded rectangle (cx,cy = center, half = half-size,
-// radius = corner radius), all in master pixels.
+// radius = corner radius), all in canvas pixels.
 function roundedRectMask(x, y, cx, cy, half, radius) {
   const dx = Math.abs(x - cx) - (half - radius);
   const dy = Math.abs(y - cy) - (half - radius);
@@ -39,64 +43,71 @@ function roundedRectMask(x, y, cx, cy, half, radius) {
   return Math.hypot(ox, oy) + Math.min(Math.max(dx, dy), 0) - radius;
 }
 
-function circle(cx, cy, rad, r, g, b, a = 255) {
+function circle(cv, cx, cy, rad, r, g, b, a = 255) {
   for (let y = Math.floor(cy - rad - 2); y <= cy + rad + 2; y++) {
     for (let x = Math.floor(cx - rad - 2); x <= cx + rad + 2; x++) {
       const d = Math.hypot(x - cx, y - cy) - rad;
-      if (d < 1) put(x, y, r, g, b, a * Math.min(1, 1 - d));
+      if (d < 1) put(cv, x, y, r, g, b, a * Math.min(1, 1 - d));
     }
   }
 }
 
-function ring(cx, cy, rad, width, r, g, b, a = 255) {
+function ring(cv, cx, cy, rad, width, r, g, b, a = 255) {
   for (let y = Math.floor(cy - rad - width); y <= cy + rad + width; y++) {
     for (let x = Math.floor(cx - rad - width); x <= cx + rad + width; x++) {
       const d = Math.abs(Math.hypot(x - cx, y - cy) - rad) - width / 2;
-      if (d < 1) put(x, y, r, g, b, a * Math.min(1, 1 - d));
+      if (d < 1) put(cv, x, y, r, g, b, a * Math.min(1, 1 - d));
     }
   }
 }
 
 // Round-capped line, matching stroke-linecap="round" in the favicon.
-function line(x0, y0, x1, y1, width, r, g, b, a = 255) {
+function line(cv, x0, y0, x1, y1, width, r, g, b, a = 255) {
   const len = Math.hypot(x1 - x0, y1 - y0);
   for (let t = 0; t <= len; t += 0.5) {
     const x = x0 + ((x1 - x0) * t) / len;
     const y = y0 + ((y1 - y0) * t) / len;
-    circle(x, y, width / 2, r, g, b, a);
+    circle(cv, x, y, width / 2, r, g, b, a);
   }
 }
 
-// --- Draw the favicon mark, scaled from the 64px viewBox to the master. ---
+// Draw the favicon mark onto cv: viewBox unit u maps to off + u * K.
+function drawMark(cv, K, off = 0) {
+  const P = (u) => off + u * K;
 
-// rect x=2 y=2 w=60 h=60 rx=15, gradient #7c5cff -> #4a9eff (top-left to
-// bottom-right across the rect).
-const RX = 2 * K, RY = 2 * K, RW = 60 * K, RH = 60 * K;
-const rcx = RX + RW / 2, rcy = RY + RH / 2;
-const rHalf = RW / 2, rRad = 15 * K;
-for (let y = 0; y < MASTER; y++) {
-  for (let x = 0; x < MASTER; x++) {
-    const d = roundedRectMask(x, y, rcx, rcy, rHalf, rRad);
-    if (d < 1) {
-      // SVG objectBoundingBox gradient along the (0,0)->(1,1) diagonal.
-      const u = (x - RX) / RW, v = (y - RY) / RH;
-      const t = Math.min(1, Math.max(0, (u + v) / 2));
-      const r = Math.round(0x7c + (0x4a - 0x7c) * t);
-      const g = Math.round(0x5c + (0x9e - 0x5c) * t);
-      const b = Math.round(0xff + (0xff - 0xff) * t);
-      put(x, y, r, g, b, 255 * Math.min(1, 1 - d));
+  // rect x=2 y=2 w=60 h=60 rx=15, gradient #7c5cff -> #4a9eff (top-left to
+  // bottom-right across the rect).
+  const RX = P(2), RY = P(2), RW = 60 * K, RH = 60 * K;
+  const rcx = RX + RW / 2, rcy = RY + RH / 2;
+  const rHalf = RW / 2, rRad = 15 * K;
+  for (let y = 0; y < cv.size; y++) {
+    for (let x = 0; x < cv.size; x++) {
+      const d = roundedRectMask(x, y, rcx, rcy, rHalf, rRad);
+      if (d < 1) {
+        // SVG objectBoundingBox gradient along the (0,0)->(1,1) diagonal.
+        const u = (x - RX) / RW, v = (y - RY) / RH;
+        const t = Math.min(1, Math.max(0, (u + v) / 2));
+        const r = Math.round(0x7c + (0x4a - 0x7c) * t);
+        const g = Math.round(0x5c + (0x9e - 0x5c) * t);
+        const b = Math.round(0xff + (0xff - 0xff) * t);
+        put(cv, x, y, r, g, b, 255 * Math.min(1, 1 - d));
+      }
     }
   }
+
+  // clock ring: circle cx32 cy34 r15 stroke #fff 3.5
+  ring(cv, P(32), P(34), 15 * K, 3.5 * K, 255, 255, 255);
+  // hands: M32 34 V24  and  l7 4.5  (stroke #fff 3.5, round caps)
+  line(cv, P(32), P(34), P(32), P(24), 3.5 * K, 255, 255, 255);
+  line(cv, P(32), P(34), P(39), P(38.5), 3.5 * K, 255, 255, 255);
+  // record dot: circle cx49 cy15 r5.5 fill #ff4d5e stroke #fff 1.8
+  circle(cv, P(49), P(15), 5.5 * K, 255, 77, 94);
+  ring(cv, P(49), P(15), 5.5 * K, 1.8 * K, 255, 255, 255);
 }
 
-// clock ring: circle cx32 cy34 r15 stroke #fff 3.5
-ring(32 * K, 34 * K, 15 * K, 3.5 * K, 255, 255, 255);
-// hands: M32 34 V24  and  l7 4.5  (stroke #fff 3.5, round caps)
-line(32 * K, 34 * K, 32 * K, 24 * K, 3.5 * K, 255, 255, 255);
-line(32 * K, 34 * K, 39 * K, 38.5 * K, 3.5 * K, 255, 255, 255);
-// record dot: circle cx49 cy15 r5.5 fill #ff4d5e stroke #fff 1.8
-circle(49 * K, 15 * K, 5.5 * K, 255, 77, 94);
-ring(49 * K, 15 * K, 5.5 * K, 1.8 * K, 255, 255, 255);
+// The ICO master fills the whole canvas, exactly like the favicon.
+const master = makeCanvas(MASTER);
+drawMark(master, MASTER / VIEW);
 
 // --- PNG / ICO plumbing ---
 
@@ -173,7 +184,7 @@ function pngFromPixels(pixels, size) {
 }
 
 function buildIco(sizes) {
-  const pngs = sizes.map((size) => pngFromPixels(downscale(px, MASTER, size), size));
+  const pngs = sizes.map((size) => pngFromPixels(downscale(master.px, MASTER, size), size));
 
   const header = Buffer.alloc(6);
   header.writeUInt16LE(0, 0);
@@ -209,3 +220,16 @@ fs.mkdirSync(outDir, { recursive: true });
 const outPath = path.join(outDir, 'icon.ico');
 fs.writeFileSync(outPath, ico);
 console.log(`Wrote ${outPath} (${ico.length} bytes, ${sizes.length} sizes)`);
+
+// macOS app icon: 1024x1024 with the rounded square at ~824px, centered, per
+// Apple's icon grid, so it sits at the same size as other apps in the Dock.
+// electron-builder turns this PNG into the .icns. Drawn at 2x and box-averaged
+// down for clean edges.
+const MAC = 1024, MAC_BODY = 824, SS = 2;
+const macMaster = makeCanvas(MAC * SS);
+const macK = (MAC_BODY * SS) / 60; // the rect spans 60 of the 64 viewBox units
+drawMark(macMaster, macK, (MAC * SS - VIEW * macK) / 2);
+const macPng = pngFromPixels(downscale(macMaster.px, MAC * SS, MAC), MAC);
+const macPath = path.join(outDir, 'icon.png');
+fs.writeFileSync(macPath, macPng);
+console.log(`Wrote ${macPath} (${macPng.length} bytes, ${MAC}x${MAC})`);

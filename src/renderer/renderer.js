@@ -123,6 +123,10 @@ function setStatus(msg, isError = false, italic = false) {
   els.statusLine.classList.toggle('italic', italic);
 }
 
+// On macOS the native menu bar replaces the in-window File/Help menu.
+const IS_MAC = window.lapse.platform === 'darwin';
+if (IS_MAC) document.documentElement.classList.add('platform-darwin');
+
 // Turns a raw/IPC error into a short, readable message for the status bar.
 function cleanError(err) {
   let m = err && err.message ? err.message : String(err || '');
@@ -338,6 +342,39 @@ async function getWebcamStream(deviceId) {
   return navigator.mediaDevices.getUserMedia({ audio: false, video });
 }
 
+// macOS only lets apps capture the screen after the user turns on Screen
+// Recording for them in System Settings, and the app has to be reopened
+// before the change takes effect.
+function showScreenPermissionHelp() {
+  const wrap = document.createElement('div');
+  const text = document.createElement('p');
+  text.textContent =
+    'LapseCam needs Screen Recording permission. Turn it on for LapseCam in ' +
+    'System Settings › Privacy & Security › Screen & System Audio Recording, ' +
+    'then quit and reopen LapseCam. If it’s already on and you still see ' +
+    'this, remove LapseCam from that list with the – button and try again.';
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn';
+  btn.textContent = 'Open System Settings';
+  btn.addEventListener('click', () => window.lapse.openScreenPermissionSettings());
+  wrap.append(text, btn);
+  els.previewMsg.replaceChildren(wrap);
+  els.previewMsg.hidden = false;
+  setStatus('Screen Recording permission needed', true);
+}
+
+// macOS reports "denied" until the user has granted access, including before
+// it has ever asked. Listing sources makes macOS show its prompt (first time)
+// and adds LapseCam to the Screen Recording list in System Settings.
+async function screenPermissionBlocked() {
+  if (!IS_MAC) return false;
+  const status = await window.lapse.screenPermission();
+  if (status === 'granted') return false;
+  await window.lapse.listSources().catch(() => {});
+  return true;
+}
+
 async function ensureStreams() {
   const mode = settings.mode;
   const needScreen = mode !== 'webcam';
@@ -349,6 +386,10 @@ async function ensureStreams() {
   try {
     if (needScreen) {
       stopStream(screenStream); screenStream = null;
+      if (await screenPermissionBlocked()) {
+        showScreenPermissionHelp();
+        throw new Error('Screen Recording permission needed');
+      }
       let id = els.sourceSelect.value || settings.sourceId;
       if (!id) {
         const sources = await window.lapse.listSources();
@@ -366,6 +407,11 @@ async function ensureStreams() {
 
     if (needWebcam) {
       stopStream(webcamStream); webcamStream = null;
+      if (IS_MAC && !(await window.lapse.requestCameraPermission())) {
+        throw new Error(
+          'Camera access is off. Turn it on for LapseCam in System Settings › Privacy & Security › Camera.'
+        );
+      }
       webcamStream = await getWebcamStream(els.webcamSelect.value || settings.webcamDeviceId);
       webcamVideo.srcObject = webcamStream;
       await webcamVideo.play();
@@ -378,6 +424,10 @@ async function ensureStreams() {
     els.previewMsg.hidden = true;
     setStatus('Ready');
   } catch (err) {
+    if (needScreen && !screenStream && (await screenPermissionBlocked())) {
+      showScreenPermissionHelp();
+      throw err;
+    }
     els.previewMsg.textContent = `Couldn’t start capture. ${cleanError(err)}`;
     setStatus(cleanError(err), true);
     throw err;
@@ -964,6 +1014,7 @@ function updateControls() {
   els.menuStop.disabled = !(recState === 'recording' || recState === 'paused');
   els.menuPause.disabled = !(recState === 'recording' || recState === 'paused');
   els.menuPause.textContent = recState === 'paused' ? 'Resume Recording' : 'Pause Recording';
+  window.lapse.setMenuState({ recState });
 }
 
 els.recordBtn.addEventListener('click', () => {
@@ -1050,7 +1101,9 @@ els.webcamSelect.addEventListener('change', () => {
   saveSettingsDebounced();
   if (recState === 'idle') ensureStreams().catch(() => {});
 });
-els.refreshSources.addEventListener('click', () => populateSources());
+els.refreshSources.addEventListener('click', () =>
+  populateSources().catch((err) => setStatus(cleanError(err), true))
+);
 
 function confirmDialog(message) {
   els.confirmMsg.textContent = message;
@@ -1256,6 +1309,9 @@ function handleMenuAction(action) {
   }
 }
 
+// The macOS menu bar sends the same actions as the in-window menu.
+window.lapse.onMenuAction(handleMenuAction);
+
 els.aboutX.addEventListener('click', () => { els.aboutModal.hidden = true; });
 els.aboutModal.addEventListener('click', (evt) => {
   if (evt.target === els.aboutModal) { els.aboutModal.hidden = true; return; }
@@ -1320,8 +1376,14 @@ els.updateDismiss.addEventListener('click', () => {
     els.aboutVersion.textContent = `v${v}`;
   } catch { /* version is cosmetic */ }
 
-  await populateSources();
-  if (settings.sourceId) els.sourceSelect.value = settings.sourceId;
+  // On macOS this fails until Screen Recording is allowed; keep going so
+  // ensureStreams() can show the permission help instead of hanging here.
+  try {
+    await populateSources();
+    if (settings.sourceId) els.sourceSelect.value = settings.sourceId;
+  } catch (err) {
+    console.error('Could not list capture sources:', err);
+  }
 
   previewLoop();
   ensureStreams().catch(() => {});

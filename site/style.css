@@ -290,6 +290,14 @@ h1, h2, h3, .btn, .brand, .nav-links a, #faq summary {
   border-radius: 999px;
 }
 
+.hero-note a {
+  color: var(--text);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(124, 92, 255, 0.55);
+}
+
+.hero-note a:hover { color: #fff; border-bottom-color: var(--accent); }
+
 /* ---------------- sections ---------------- */
 
 .section {
@@ -518,57 +526,79 @@ h1, h2, h3, .btn, .brand, .nav-links a, #faq summary {
 
 .steps p { font-size: 14px; color: var(--muted); }
 
-/* ---------------- verify section ---------------- */
+/* ---------------- downloads page ---------------- */
 
-.verify {
-  margin-top: 20px;
-  padding: 20px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+.page-head {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 72px 24px 40px;
+  text-align: center;
 }
 
-.verify-step { font-size: 14px; color: var(--muted); margin: 0 0 8px; }
-.verify-step:not(:first-child) { margin-top: 16px; }
-
-.code {
-  margin: 0;
-  padding: 12px 14px;
-  background: var(--stage-bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  overflow-x: auto;
-  font-family: "Cascadia Code", ui-monospace, Consolas, monospace;
-  font-size: 13px;
-  color: var(--text);
+.page-head h1 {
+  font-size: clamp(32px, 5vw, 46px);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  margin-bottom: 10px;
+  background: linear-gradient(135deg, #f0eeff 0%, #c4b5ff 40%, var(--accent-blue) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
-.hashes {
-  margin: 0;
+.page-head p { color: var(--muted); }
+
+.download-grid {
   display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 6px 16px;
-  align-items: baseline;
-}
-.hashes dt { font-size: 13px; font-weight: 600; color: var(--text); }
-.hashes dd {
-  margin: 0;
-  font-family: "Cascadia Code", ui-monospace, Consolas, monospace;
-  font-size: 12px;
-  color: var(--muted);
-  word-break: break-all;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
 }
 
-.verify-note { font-size: 13px; color: var(--muted); margin: 16px 0 0; }
-.verify-note code {
-  font-family: "Cascadia Code", ui-monospace, Consolas, monospace;
-  font-size: 12px;
+.download-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 26px;
+}
+
+.download-card.is-detected { border-color: rgba(124, 92, 255, 0.5); }
+
+.section .download-os {
+  font-size: 22px;
+  margin: 0;
+  padding: 0;
+}
+
+.section .download-os::after { display: none; }
+
+.download-card .download-meta {
+  font-size: 13px;
+  font-weight: 600;
   color: var(--text);
 }
 
-@media (max-width: 560px) {
-  .hashes { grid-template-columns: 1fr; gap: 2px 0; }
-  .hashes dt { margin-top: 8px; }
+.download-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.download-card .download-size { font-size: 12px; }
+
+.download-card .download-note {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.download-more {
+  margin-top: 28px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
 }
 
 /* ---------------- built section ---------------- */

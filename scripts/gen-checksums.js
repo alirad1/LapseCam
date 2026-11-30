@@ -1,8 +1,8 @@
 'use strict';
 
-// Writes dist/SHA256SUMS.txt with a SHA-256 for each built .exe. Upload this
-// file alongside the installers on the GitHub release so people can verify
-// their download matches (see the "Is it safe to install?" section on the site).
+// Writes dist/SHA256SUMS.txt with a SHA-256 for each built installer (.exe and
+// .dmg) in dist/. Upload this file alongside the installers on the GitHub
+// release so people can verify their download matches.
 
 const fs = require('fs');
 const path = require('path');
@@ -21,9 +21,9 @@ function main() {
     console.error('No dist/ folder — run npm run dist first.');
     process.exit(1);
   }
-  const exes = fs.readdirSync(distDir).filter((f) => f.toLowerCase().endsWith('.exe'));
+  const exes = fs.readdirSync(distDir).filter((f) => /\.(exe|dmg)$/i.test(f));
   if (!exes.length) {
-    console.error('No .exe files in dist/.');
+    console.error('No .exe or .dmg files in dist/.');
     process.exit(1);
   }
   const lines = exes.sort().map((f) => `${sha256(path.join(distDir, f))} *${f}`);

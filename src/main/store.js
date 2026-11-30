@@ -4,7 +4,9 @@ const path = require('path');
 const os = require('os');
 const Store = require('electron-store');
 
-const defaultOutputFolder = path.join(os.homedir(), 'Videos', 'LapseCam');
+// Windows keeps videos in ~/Videos, macOS in ~/Movies.
+const videosDirName = process.platform === 'darwin' ? 'Movies' : 'Videos';
+const defaultOutputFolder = path.join(os.homedir(), videosDirName, 'LapseCam');
 
 const defaults = {
   theme: 'purple',

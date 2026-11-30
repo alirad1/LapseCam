@@ -214,6 +214,10 @@ body {
   font-size: 12px;
 }
 .preview-msg[hidden], .preview-hint[hidden] { display: none; }
+.preview-msg p { margin: 0 auto 10px; max-width: 360px; line-height: 1.5; }
+
+/* macOS uses the native menu bar instead of the in-window one. */
+.platform-darwin .menubar { display: none; }
 
 .encode-strip {
   display: flex;

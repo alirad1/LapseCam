@@ -3,6 +3,8 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('lapse', {
+  platform: process.platform,
+
   getSettings: () => ipcRenderer.invoke('settings:get'),
   saveSettings: (partial) => ipcRenderer.invoke('settings:save', partial),
 
@@ -32,6 +34,16 @@ contextBridge.exposeInMainWorld('lapse', {
 
   checkForUpdatesNow: () => ipcRenderer.invoke('update:checkNow'),
   getAppVersion: () => ipcRenderer.invoke('app:version'),
+
+  setMenuState: (state) => ipcRenderer.send('menu:state', state),
+  onMenuAction: (cb) => {
+    ipcRenderer.removeAllListeners('menu:action');
+    ipcRenderer.on('menu:action', (_e, action) => cb(action));
+  },
+
+  screenPermission: () => ipcRenderer.invoke('permissions:screen'),
+  requestCameraPermission: () => ipcRenderer.invoke('permissions:camera'),
+  openScreenPermissionSettings: () => ipcRenderer.invoke('permissions:openScreenSettings'),
 
   onUpdateAvailable: (cb) => {
     ipcRenderer.removeAllListeners('update:available');

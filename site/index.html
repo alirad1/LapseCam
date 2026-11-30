@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LapseCam · Time-lapse your study sessions</title>
-  <meta name="description" content="LapseCam is a free, open source Windows app that records your screen, webcam, or both, and turns hours of studying into a short sped-up video. No editing needed.">
+  <meta name="description" content="LapseCam is a free, open source app for Windows and Mac that records your screen, webcam, or both, and turns hours of studying into a short sped-up video. No editing needed.">
   <meta name="google-site-verification" content="ktVgOh9jj4MSE-nvfrRHBYUw81fNglJ3vuvzsZ_F1OU" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <meta property="og:title" content="LapseCam">
-  <meta property="og:description" content="Turn hours of studying into a short time-lapse. Free Windows app, no editing needed.">
+  <meta property="og:description" content="Turn hours of studying into a short time-lapse. Free app for Windows and Mac, no editing needed.">
   <meta property="og:url" content="https://lapsecam.alirad.dev">
   <meta property="og:image" content="https://lapsecam.alirad.dev/og-image.png">
   <link rel="canonical" href="https://lapsecam.alirad.dev">
@@ -30,7 +30,7 @@
         <a href="#built">How it's built</a>
         <a href="#faq">FAQ</a>
       </div>
-      <a class="btn small primary" href="/download">Download</a>
+      <a class="btn small primary" href="/downloads">Download</a>
     </div>
     <div class="nav-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Page scroll progress">
       <div class="nav-progress-fill"></div>
@@ -41,14 +41,18 @@
     <div class="hero-inner">
       <h1>Time-lapse your study sessions.</h1>
       <p class="hero-sub">
-        LapseCam is a free, open source Windows app that records your screen, your webcam,
+        LapseCam is a free, open source app for Windows and Mac that records your screen, your webcam,
         or both, and turns the whole session into a short sped-up video the moment you press
         stop. No editing, no account, nothing gets uploaded.
       </p>
-      <div class="hero-buttons">
-        <a class="btn primary" href="/download">
+      <div class="hero-buttons" data-os-reorder>
+        <a class="btn primary" href="/download/windows" data-os-item="windows" data-os-primary="windows">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           Download for Windows
+        </a>
+        <a class="btn" href="/download/mac" data-os-item="mac" data-os-primary="mac">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Download for Mac
         </a>
         <a class="btn" href="https://github.com/alirad1/LapseCam" target="_blank" rel="noopener">
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.5 7.5 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
@@ -56,7 +60,11 @@
         </a>
         <a class="btn ghost" href="https://paypal.me/theradicalone" target="_blank" rel="noopener">Tip on PayPal</a>
       </div>
-      <p class="hero-note">Version 1.2 · Windows 10/11 · ~90 MB</p>
+      <p class="hero-note">
+        <span data-os-note="windows">Version 1.3 · Windows 10/11 · ~90 MB</span>
+        <span data-os-note="mac" hidden>Version 1.3 · macOS 11+ · Apple Silicon · ~115 MB</span>
+        · <a href="/downloads">All downloads</a>
+      </p>
     </div>
   </header>
 
@@ -135,32 +143,6 @@
       </ol>
     </section>
 
-    <section class="section" id="verify">
-      <h2>Is it safe to install?</h2>
-      <p>
-        LapseCam isn't code signed yet, so the first time you run it Windows SmartScreen
-        shows a blue "Windows protected your PC" box. That happens to any new app without
-        an expensive signing certificate; it doesn't mean anything is wrong. Click
-        <b>More info</b>, then <b>Run anyway</b>. The whole source is public, and you can
-        confirm the file you downloaded is exactly the one I published.
-      </p>
-      <div class="verify">
-        <p class="verify-step">In PowerShell, check the file you downloaded:</p>
-        <pre class="code"><code>Get-FileHash .\LapseCam-1.2.0-setup.exe</code></pre>
-        <p class="verify-step">The SHA-256 it prints should match one of these:</p>
-        <dl class="hashes">
-          <dt>Installer</dt>
-          <dd>bd58e18d585de4f1af42b0edf8f490707a12fd87873ef9b40ed1b8d306d7a04e</dd>
-          <dt>Portable</dt>
-          <dd>da67ced9828c45846310aa4d74da4b987fad60549900817dc2be137b1ca1d6a8</dd>
-        </dl>
-        <p class="verify-note">
-          These are also published as <code>SHA256SUMS.txt</code> on the
-          <a href="https://github.com/alirad1/LapseCam/releases/latest" target="_blank" rel="noopener">GitHub release page</a>.
-        </p>
-      </div>
-    </section>
-
     <section class="section" id="built">
       <h2>How it's built</h2>
       <p>
@@ -195,20 +177,16 @@
         <div class="faq-body"><div><p>Yes. Free and open source under the MIT license. The tip button is a tip button, not a paywall.</p></div></div>
       </details>
       <details>
-        <summary>Windows says it "protected your PC". Is something wrong?</summary>
-        <div class="faq-body"><div><p>No. The exe isn't code signed yet, because signing certificates cost a few hundred dollars a year. Click "More info", then "Run anyway". If that makes you uneasy, the code is public and you can build it from source yourself.</p></div></div>
-      </details>
-      <details>
         <summary>Does it record audio?</summary>
         <div class="faq-body"><div><p>No. Time-lapses are silent, so LapseCam never asks for your microphone.</p></div></div>
       </details>
       <details>
         <summary>Where do my videos end up?</summary>
-        <div class="faq-body"><div><p>In Videos\LapseCam by default. You can pick a different folder in Settings.</p></div></div>
+        <div class="faq-body"><div><p>In Videos\LapseCam on Windows and Movies/LapseCam on Mac by default. You can pick a different folder in Settings.</p></div></div>
       </details>
       <details>
         <summary>Is there a Mac or Linux version?</summary>
-        <div class="faq-body"><div><p>Not yet. I've only built and tested on Windows so far.</p></div></div>
+        <div class="faq-body"><div><p>There's a Mac version for Apple Silicon Macs (M1 or newer, macOS 11+). Grab it from the <a href="/downloads">downloads page</a>. No Linux version yet.</p></div></div>
       </details>
     </section>
 
@@ -240,6 +218,7 @@
     <p class="footer-fine">MIT licensed · No cookies, no tracking · <a href="/robots.txt">robots.txt</a> · <a href="/sitemap.xml">sitemap</a></p>
   </footer>
 
+  <script src="os.js"></script>
   <script>
     document.documentElement.classList.add('js');
 
