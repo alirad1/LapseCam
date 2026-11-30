@@ -389,48 +389,7 @@ h1, h2, h3, .btn, .brand, .nav-links a, #faq summary {
     0 0 60px rgba(124, 92, 255, 0.12);
 }
 
-.demo-frame video { width: 100%; height: 100%; }
-
-.demo-placeholder {
-  position: relative;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  background: linear-gradient(160deg, var(--panel) 0%, var(--stage-bg) 100%);
-  color: var(--muted);
-  font-size: 15px;
-  overflow: hidden;
-}
-
-.demo-placeholder::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    105deg,
-    transparent 40%,
-    rgba(124, 92, 255, 0.06) 50%,
-    transparent 60%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 4s ease-in-out infinite;
-}
-
-@keyframes shimmer {
-  0%, 100% { background-position: 200% 0; }
-  50% { background-position: -200% 0; }
-}
-
-.demo-placeholder img {
-  position: relative;
-  opacity: 0.85;
-  filter: drop-shadow(0 4px 12px rgba(124, 92, 255, 0.3));
-}
-
-.demo-placeholder p { position: relative; }
+.demo-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
 
 .demo-caption {
   margin-top: 16px;
@@ -818,10 +777,6 @@ h1, h2, h3, .btn, .brand, .nav-links a, #faq summary {
 
   .nav-progress-fill {
     transition: none;
-  }
-
-  .demo-placeholder::before {
-    animation: none;
   }
 
   .card:hover,
