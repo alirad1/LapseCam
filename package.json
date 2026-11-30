@@ -37,6 +37,7 @@
   "build": {
     "appId": "com.lapsecam.app",
     "productName": "LapseCam",
+    "publish": null,
     "files": [
       "src/**/*",
       "!**/*.map"
