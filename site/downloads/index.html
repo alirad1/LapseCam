@@ -1,96 +1,108 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-buttons="solid" data-motion>
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Download LapseCam · Windows and Mac</title>
-  <meta name="description" content="Download LapseCam, the free, open source time-lapse recorder for your study sessions. Installer and portable versions for Windows, and a Mac version for Apple Silicon.">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css">
-  <meta property="og:title" content="Download LapseCam">
-  <meta property="og:description" content="Free time-lapse recorder for Windows and Mac.">
-  <meta property="og:url" content="https://lapsecam.alirad.dev/downloads/">
-  <meta property="og:image" content="https://lapsecam.alirad.dev/og-image.png">
-  <link rel="canonical" href="https://lapsecam.alirad.dev/downloads/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Download LapseCam for Windows and Mac</title>
+<meta name="description" content="Download LapseCam, the free time-lapse app for study sessions. Installer and portable versions for Windows, and a Mac version for Apple Silicon.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Download LapseCam for Windows and Mac">
+<meta property="og:description" content="Download LapseCam, the free time-lapse app for study sessions. Installer and portable versions for Windows, and a Mac version for Apple Silicon.">
+<meta property="og:url" content="https://lapsecam.alirad.dev/downloads/">
+<meta property="og:image" content="https://lapsecam.alirad.dev/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#100e15">
+<link rel="canonical" href="https://lapsecam.alirad.dev/downloads/">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preload" href="/fonts/plex-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/system.css">
+<link rel="stylesheet" href="/assets/ui/cards.css">
+<link rel="stylesheet" href="/assets/motion/motion.css">
+<link rel="stylesheet" href="/assets/layout/layout.css">
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
-
-  <nav class="nav">
-    <div class="nav-inner">
-      <a class="brand" href="/">
-        <img src="/favicon.svg" alt="" width="26" height="26">
-        <span>LapseCam</span>
-      </a>
-      <div class="nav-links">
-        <a href="/#features">What it does</a>
-        <a href="/#built">How it's built</a>
-        <a href="/#faq">FAQ</a>
-      </div>
-      <a class="btn small primary" href="/downloads" aria-current="page">Download</a>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="/"><img class="logo-img" src="/favicon.svg" alt="" width="28" height="28">LapseCam</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="/#how">How it works</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#demo">Demo</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#faq">FAQ</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="/downloads/" aria-current="page">Download</a>
     </div>
-  </nav>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
 
-  <main>
-    <header class="page-head">
+<main id="top" class="page">
+  <div class="wrap">
+    <header class="section-head">
       <h1>Download LapseCam</h1>
-      <p>Free and open source. Version 1.3.</p>
+      <p>Free and open source. Version 1.4.</p>
     </header>
 
-    <section class="section downloads" aria-label="Downloads">
-      <div class="download-grid" data-os-reorder>
+    <div class="grid dl-cards" data-os-reorder>
+      <article class="span-6 dl-card" data-os-item="windows">
+        <h2>Windows</h2>
+        <p class="dl-card__req">Windows 10 and 11 · 64-bit · About 90&nbsp;MB</p>
+        <p>The installer adds LapseCam to the Start menu. The portable version runs straight from the file, no install needed.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="/download/windows" data-os-primary="windows">Download installer</a>
+          <a class="btn btn--secondary" href="/download/windows-portable">Portable .exe</a>
+        </div>
+        <p class="dl-card__note">If Windows shows a blue warning, click More info, then Run anyway.</p>
+      </article>
 
-        <article class="card download-card" data-os-item="windows">
-          <h2 class="download-os">Windows</h2>
-          <p class="download-meta">Windows 10/11 · 64-bit</p>
-          <p>The installer adds LapseCam to the Start menu. The portable version runs straight from the file, no install needed.</p>
-          <div class="download-actions">
-            <a class="btn primary" href="/download/windows" data-os-primary="windows">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              Installer
-            </a>
-            <a class="btn" href="/download/windows-portable">Portable .exe</a>
-          </div>
-          <p class="download-size">About 90 MB</p>
-        </article>
-
-        <article class="card download-card" data-os-item="mac">
-          <h2 class="download-os">Mac</h2>
-          <p class="download-meta">Apple Silicon (M1 or newer) · macOS 11+</p>
-          <p>Open the .dmg and drag LapseCam into Applications.</p>
-          <div class="download-actions">
-            <a class="btn" href="/download/mac" data-os-primary="mac">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              Download .dmg
-            </a>
-          </div>
-          <p class="download-size">About 115 MB</p>
-          <p class="download-note">First launch on Mac: open the app, then go to System Settings › Privacy &amp; Security and click <b>Open Anyway</b>.</p>
-        </article>
-
-      </div>
-
-      <p class="download-more">
-        Older versions and release notes are on
-        <a href="https://github.com/alirad1/LapseCam/releases" target="_blank" rel="noopener">GitHub</a>.
-      </p>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="footer-links">
-      <a href="https://github.com/alirad1/LapseCam" target="_blank" rel="noopener">GitHub</a>
-      <span class="sep" aria-hidden="true">·</span>
-      <span>Made by <a href="https://alirad.dev" target="_blank" rel="noopener">Ali Rad</a></span>
-      <span class="sep" aria-hidden="true">·</span>
-      <a href="https://www.paypal.com/paypalme/theradicalone" target="_blank" rel="noopener">PayPal</a>
+      <article class="span-6 dl-card" data-os-item="mac">
+        <h2>Mac</h2>
+        <p class="dl-card__req">Apple Silicon (M1 or newer) · macOS 12+ · About 140&nbsp;MB</p>
+        <p>Open the .dmg and drag LapseCam into Applications.</p>
+        <div class="btn-row">
+          <a class="btn btn--secondary" href="/download/mac" data-os-primary="mac">Download .dmg</a>
+        </div>
+        <p class="dl-card__note">The first time you open it, go to System Settings › Privacy &amp; Security and click Open Anyway.</p>
+      </article>
     </div>
-    <p class="footer-fine">MIT licensed · No cookies, no tracking · <a href="/robots.txt">robots.txt</a> · <a href="/sitemap.xml">sitemap</a></p>
-  </footer>
 
-  <script src="/os.js"></script>
-
+    <section class="whats-new" aria-labelledby="new-h">
+      <h2 id="new-h">What’s new in 1.4</h2>
+      <ul>
+        <li><b>Switch while recording.</b> Change the scene, window or camera without stopping.</li>
+        <li><b>Sleep-proof.</b> Recording pauses while your computer sleeps or locks and picks up again when you’re back. No more black preview after waking.</li>
+        <li><b>Easier camera box.</b> Resize it from any corner, or snap it to a corner with one click.</li>
+        <li><b>Stays out of the shot.</b> LapseCam hides its own window from your recordings. You can turn this off in Settings.</li>
+        <li><b>Shorter file names.</b> Videos are named like <i>Study Session Dec 6 '26 at 2.33 PM</i>, and you can rename one right after it’s saved.</li>
+        <li><b>Never lose a recording.</b> Closing mid-session asks first, and if the app quits unexpectedly, you can still make the video next time you open it.</li>
+      </ul>
+      <p>Older versions and full release notes are on <a class="link" href="https://github.com/alirad1/LapseCam/releases">GitHub</a>.</p>
+    </section>
+  </div>
+</main>
+<footer class="site-footer">
+  <button type="button" class="back-to-top" aria-label="Back to top">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 3.5 3.5 8l1.1 1.1L7 6.7V12h2V6.7l2.4 2.4L12.5 8 8 3.5Z"/></svg>
+    Back to top
+  </button>
+  <div class="footer-links">
+    <a href="https://github.com/alirad1/LapseCam" target="_blank" rel="noopener">GitHub</a>
+    <span class="sep" aria-hidden="true">·</span>
+    <span>Made by <a href="https://alirad.dev" target="_blank" rel="noopener">Ali Rad</a></span>
+    <span class="sep" aria-hidden="true">·</span>
+    <a href="https://www.paypal.com/paypalme/theradicalone" target="_blank" rel="noopener">PayPal</a>
+  </div>
+  <p class="footer-fine">MIT licensed · No cookies, no tracking · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/sitemap.xml">Sitemap</a></p>
+</footer>
+<script src="/os.js"></script>
+<script src="/site.js" defer></script>
+<script type="module" src="/assets/system.js"></script>
+<script type="module" src="/assets/motion/motion.js"></script>
 </body>
 </html>

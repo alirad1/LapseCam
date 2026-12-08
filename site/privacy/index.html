@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-buttons="solid" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacy · LapseCam</title>
+<meta name="description" content="What LapseCam and this website collect: nothing about you, and where your recordings go.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Privacy · LapseCam">
+<meta property="og:description" content="What LapseCam and this website collect: nothing about you, and where your recordings go.">
+<meta property="og:url" content="https://lapsecam.alirad.dev/privacy/">
+<meta property="og:image" content="https://lapsecam.alirad.dev/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#100e15">
+<link rel="canonical" href="https://lapsecam.alirad.dev/privacy/">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preload" href="/fonts/plex-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/system.css">
+<link rel="stylesheet" href="/assets/ui/cards.css">
+<link rel="stylesheet" href="/assets/motion/motion.css">
+<link rel="stylesheet" href="/assets/layout/layout.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="/"><img class="logo-img" src="/favicon.svg" alt="" width="28" height="28">LapseCam</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="/#how">How it works</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#demo">Demo</a></div>
+      <div class="nav__item"><a class="nav__link" href="/#faq">FAQ</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="/downloads/">Download</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top" class="page">
+  <div class="wrap">
+    <article class="prose">
+      <h1>Privacy</h1>
+      <p class="muted">Last updated December 7, 2026</p>
+      <p>Short version: LapseCam doesn’t collect anything about you, and your recordings never leave your computer. The details are below.</p>
+
+      <h2>The app</h2>
+      <ul>
+        <li>Everything LapseCam records, the photos and the finished videos, is saved on your computer in the folder you pick. Nothing is uploaded anywhere.</li>
+        <li>LapseCam has no account, no analytics and no ads, and it never records sound.</li>
+        <li>It asks for screen and camera access only so it can record them while you’re recording.</li>
+        <li>The only time it goes online is to check for a new version when it opens. That check asks GitHub for the latest release, so GitHub sees a normal web request from your computer. You can turn it off in Settings › General.</li>
+      </ul>
+
+      <h2>This website</h2>
+      <ul>
+        <li>This site sets no cookies and has no analytics or ads. The fonts are hosted on the site itself.</li>
+        <li>The site is hosted on Netlify. Like any web host, Netlify keeps standard server logs, such as your IP address and the pages requested, to run and protect the service. See <a class="link" href="https://www.netlify.com/privacy/">Netlify’s privacy policy</a>.</li>
+        <li>The download buttons send you to GitHub, which hosts the app files. See <a class="link" href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>.</li>
+        <li>The demo video comes from YouTube, but only once you press play. Until then, nothing loads from YouTube. After you press play, <a class="link" href="https://policies.google.com/privacy">Google’s privacy policy</a> applies to the video.</li>
+        <li>If you leave a tip, PayPal handles it, and <a class="link" href="https://www.paypal.com/us/legalhub/privacy-full">PayPal’s privacy statement</a> applies.</li>
+      </ul>
+
+      <h2>Children</h2>
+      <p>LapseCam isn’t directed at children under 13 and doesn’t knowingly collect information from anyone, including children.</p>
+
+      <h2>Changes</h2>
+      <p>If this policy changes, the new version will be posted here with a new date.</p>
+
+      <h2>Questions</h2>
+      <p>Open an issue on <a class="link" href="https://github.com/alirad1/LapseCam/issues">GitHub</a> and I’ll answer there.</p>
+    </article>
+  </div>
+</main>
+<footer class="site-footer">
+  <button type="button" class="back-to-top" aria-label="Back to top">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 3.5 3.5 8l1.1 1.1L7 6.7V12h2V6.7l2.4 2.4L12.5 8 8 3.5Z"/></svg>
+    Back to top
+  </button>
+  <div class="footer-links">
+    <a href="https://github.com/alirad1/LapseCam" target="_blank" rel="noopener">GitHub</a>
+    <span class="sep" aria-hidden="true">·</span>
+    <span>Made by <a href="https://alirad.dev" target="_blank" rel="noopener">Ali Rad</a></span>
+    <span class="sep" aria-hidden="true">·</span>
+    <a href="https://www.paypal.com/paypalme/theradicalone" target="_blank" rel="noopener">PayPal</a>
+  </div>
+  <p class="footer-fine">MIT licensed · No cookies, no tracking · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/sitemap.xml">Sitemap</a></p>
+</footer>
+<script src="/site.js" defer></script>
+<script type="module" src="/assets/system.js"></script>
+<script type="module" src="/assets/motion/motion.js"></script>
+</body>
+</html>

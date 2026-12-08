@@ -1,12 +1,12 @@
 // Matches the download buttons to the visitor's computer.
 //
-// The HTML already defaults to Windows (purple Windows button, plain Mac
+// The HTML already defaults to Windows (filled Windows button, plain Mac
 // button), so without JavaScript, or on phones and Linux, nothing changes.
-// On a Mac this makes the Mac download the purple one and moves it first.
+// On a Mac this makes the Mac download the filled one and moves it first.
 //
 //   data-os-item="mac|windows"     moved to the front of its [data-os-reorder]
 //                                  parent and marked .is-detected for that OS
-//   data-os-primary="mac|windows"  gets .primary only for that OS
+//   data-os-primary="mac|windows"  gets .btn--primary only for that OS
 //   data-os-note="mac|windows"     shown only for that OS (others hidden)
 
 function detectOS(ua, platform, maxTouchPoints, uaDataPlatform) {
@@ -26,7 +26,9 @@ function applyOS(os) {
   document.documentElement.dataset.os = os;
 
   document.querySelectorAll('[data-os-primary]').forEach((el) => {
-    el.classList.toggle('primary', el.dataset.osPrimary === os);
+    const mine = el.dataset.osPrimary === os;
+    el.classList.toggle('btn--primary', mine);
+    el.classList.toggle('btn--secondary', !mine);
   });
 
   document.querySelectorAll('[data-os-note]').forEach((el) => {
