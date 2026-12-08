@@ -3,32 +3,38 @@
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
+const { buildBaseName } = require('./filename');
 
 function ffmpegPath() {
   const p = require('ffmpeg-static');
   return p.replace('app.asar', 'app.asar.unpacked');
 }
 
-function friendlyName(ext) {
-  const d = new Date();
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  let h = d.getHours();
-  const ampm = h >= 12 ? 'PM' : 'AM';
-  h = h % 12 || 12;
-  const min = String(d.getMinutes()).padStart(2, '0');
-  return `Study Session ${months[d.getMonth()]} ${d.getDate()} ${d.getFullYear()} at ${h}.${min} ${ampm}.${ext}`;
-}
-
-function uniqueOutputPath(folder, ext) {
-  const base = friendlyName(ext);
-  let candidate = path.join(folder, base);
+function uniqueOutputPath(folder, base, ext) {
+  let candidate = path.join(folder, `${base}.${ext}`);
   let n = 2;
   while (fs.existsSync(candidate)) {
-    candidate = path.join(folder, base.replace(`.${ext}`, ` ${n}.${ext}`));
+    candidate = path.join(folder, `${base} ${n}.${ext}`);
     n++;
   }
   return candidate;
+}
+
+// ffmpeg's image sequence input stops at the first missing number, so a
+// failed write or a crash mid-write would cut the video short. renumber.
+function compactFrames(sessionDir) {
+  const names = fs.readdirSync(sessionDir)
+    .filter((n) => /^frame_\d{6}\.jpg$/.test(n))
+    .sort();
+  let next = 0;
+  for (const name of names) {
+    const full = path.join(sessionDir, name);
+    if (fs.statSync(full).size === 0) { fs.rmSync(full, { force: true }); continue; }
+    const want = `frame_${String(next).padStart(6, '0')}.jpg`;
+    if (name !== want) fs.renameSync(full, path.join(sessionDir, want));
+    next++;
+  }
+  return next;
 }
 
 function buildArgs({ sessionDir, outputFps, format, outputPath }) {
@@ -82,14 +88,21 @@ function buildArgs({ sessionDir, outputFps, format, outputPath }) {
 }
 
 function encode(opts, onProgress) {
-  const { sessionDir, frameCount, outputFps, format, outputFolder } = opts;
+  const { sessionDir, outputFps, format, outputFolder } = opts;
   return new Promise((resolve, reject) => {
-    if (!frameCount || frameCount < 2) {
-      reject(new Error('Not enough frames yet. Record longer.'));
+    let frameCount = 0;
+    try {
+      frameCount = compactFrames(sessionDir);
+    } catch (err) {
+      reject(new Error('Couldn’t read the recorded photos.'));
+      return;
+    }
+    if (frameCount < 2) {
+      reject(new Error('Not enough photos yet. Record a little longer.'));
       return;
     }
     fs.mkdirSync(outputFolder, { recursive: true });
-    const outputPath = uniqueOutputPath(outputFolder, format);
+    const outputPath = uniqueOutputPath(outputFolder, buildBaseName(opts.naming), format);
     const args = buildArgs({ sessionDir, outputFps, format, outputPath });
 
     const proc = spawn(ffmpegPath(), args, { windowsHide: true });
@@ -121,4 +134,4 @@ function encode(opts, onProgress) {
   });
 }
 
-module.exports = { encode };
+module.exports = { encode, uniqueOutputPath };

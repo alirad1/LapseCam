@@ -8,7 +8,7 @@ Website: [lapsecam.alirad.dev](https://lapsecam.alirad.dev)
 ## Download
 
 Get the installer or portable exe (Windows 10/11), or the `.dmg` (Apple Silicon Macs,
-macOS 11+), from the [releases page](https://github.com/alirad1/LapseCam/releases).
+macOS 12+), from the [releases page](https://github.com/alirad1/LapseCam/releases).
 
 The Mac app isn't notarized yet, so macOS blocks it the first time you open it. Go to
 System Settings › Privacy & Security and click "Open Anyway". LapseCam also needs
@@ -21,10 +21,10 @@ To confirm your download is intact, compare its SHA-256 against `SHA256SUMS.txt`
 release:
 
 ```
-Get-FileHash .\LapseCam-1.3.0-setup.exe
+Get-FileHash .\LapseCam-1.4.0-setup.exe
 ```
 
-On a Mac: `shasum -a 256 LapseCam-1.3.0-mac-arm64.dmg`.
+On a Mac: `shasum -a 256 LapseCam-1.4.0-mac-arm64.dmg`.
 
 ## How it works
 

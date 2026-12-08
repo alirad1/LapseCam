@@ -56,6 +56,26 @@
     <span id="encodeLabel" class="encode-label">Creating video&hellip; 0%</span>
   </div>
 
+  <!-- Saved video -->
+  <div class="result-bar" id="resultBar" hidden>
+    <svg class="result-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="result-label">Saved</span>
+    <span class="result-name" id="resultName"></span>
+    <button class="icon-btn result-pencil" type="button" id="resultRename" aria-label="Rename video" title="Rename">
+      <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M11.1 2.6l2.3 2.3M3 10.7l7.6-7.6a1.1 1.1 0 0 1 1.6 0l.7.7a1.1 1.1 0 0 1 0 1.6L5.3 13 2.5 13.5 3 10.7z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <form class="result-rename" id="resultRenameForm" hidden>
+      <input type="text" id="resultRenameInput" aria-label="Video name" spellcheck="false" autocomplete="off" />
+      <span class="result-ext" id="resultExt"></span>
+      <button class="btn slim primary" type="submit">Save Name</button>
+      <button class="btn slim" type="button" id="resultRenameCancel">Cancel</button>
+    </form>
+    <span class="result-actions">
+      <button class="btn slim" type="button" id="resultShow">Show in Finder</button>
+      <button class="modal-close" type="button" id="resultDismiss" aria-label="Dismiss" title="Dismiss">&#10005;</button>
+    </span>
+  </div>
+
   <!-- Dock row -->
   <div class="docks">
 
@@ -63,9 +83,9 @@
       <header>Capture Mode</header>
       <div class="dock-body">
         <div class="select-list" id="modeGroup">
-          <div class="select-item" data-mode="webcam">Webcam only</div>
-          <div class="select-item" data-mode="screen">Screen only</div>
-          <div class="select-item active" data-mode="screen-overlay">Screen + Webcam</div>
+          <button type="button" class="select-item" data-mode="webcam" aria-pressed="false">Webcam only</button>
+          <button type="button" class="select-item" data-mode="screen" aria-pressed="false">Screen only</button>
+          <button type="button" class="select-item active" data-mode="screen-overlay" aria-pressed="true">Screen + Webcam</button>
         </div>
       </div>
     </section>
@@ -77,12 +97,21 @@
           <label for="sourceSelect">Screen or window</label>
           <div class="field-row">
             <select id="sourceSelect"></select>
-            <button id="refreshSources" class="btn slim" title="Refresh source list">Refresh</button>
+            <button id="refreshSources" class="btn slim" type="button" title="Refresh sources and preview">Refresh</button>
           </div>
         </div>
         <div class="field" id="webcamLabel">
           <label for="webcamSelect">Camera</label>
           <select id="webcamSelect"></select>
+        </div>
+        <div class="field" id="cameraPosField">
+          <span class="group-label" id="cameraPosLabel">Camera position</span>
+          <div class="corner-picker" id="cornerPicker" role="group" aria-labelledby="cameraPosLabel">
+            <button type="button" class="corner-btn" data-corner="tl" aria-pressed="false" aria-label="Top left" title="Top left"><span class="corner-glyph"></span></button>
+            <button type="button" class="corner-btn" data-corner="tr" aria-pressed="false" aria-label="Top right" title="Top right"><span class="corner-glyph"></span></button>
+            <button type="button" class="corner-btn" data-corner="bl" aria-pressed="false" aria-label="Bottom left" title="Bottom left"><span class="corner-glyph"></span></button>
+            <button type="button" class="corner-btn" data-corner="br" aria-pressed="false" aria-label="Bottom right" title="Bottom right"><span class="corner-glyph"></span></button>
+          </div>
         </div>
       </div>
     </section>
@@ -135,8 +164,7 @@
   <!-- Status bar -->
   <div class="statusbar">
     <span class="state-dot" id="stateDot"></span>
-    <span id="statusLine" class="status-text"></span>
-    <span id="resultWrap" hidden>Saved: <button id="resultLink" class="link-btn"></button></span>
+    <span id="statusLine" class="status-text" role="status" aria-live="polite"></span>
     <span class="statusbar-spacer"></span>
     <span class="sb-stat">Photos <b id="framesStat">0</b></span>
     <span class="sb-stat">Video <b id="videoLenStat">0.0s</b></span>
@@ -148,122 +176,150 @@
     <div class="modal">
       <header class="modal-header">
         <span>Settings</span>
-        <button id="settingsX" class="modal-close" title="Close">&#10005;</button>
+        <button id="settingsX" class="modal-close" type="button" title="Close" aria-label="Close settings">&#10005;</button>
       </header>
       <div class="modal-body">
 
-        <div class="field">
-          <label for="themeSelect">Theme</label>
-          <select id="themeSelect">
-            <option value="purple">LapsePurple (default)</option>
-            <option value="dark">Dark</option>
-            <option value="light">Light</option>
-          </select>
-        </div>
-
-        <div class="field lock-while-recording">
-          <span class="group-label">Video format</span>
-          <div class="radio-list">
-            <label class="radio-row"><input type="radio" name="format" value="mp4" checked />MP4 <i>(recommended)</i></label>
-            <label class="radio-row"><input type="radio" name="format" value="webm" />WebM</label>
-            <label class="radio-row"><input type="radio" name="format" value="mov" />MOV</label>
-            <label class="radio-row"><input type="radio" name="format" value="gif" />GIF</label>
+        <div class="settings-section">
+          <h3 class="section-title">Video</h3>
+          <div class="field-pair lock-while-recording">
+            <div class="field">
+              <span class="group-label">Format</span>
+              <div class="radio-list">
+                <label class="radio-row"><input type="radio" name="format" value="mp4" checked />MP4 <i>(recommended)</i></label>
+                <label class="radio-row"><input type="radio" name="format" value="webm" />WebM</label>
+                <label class="radio-row"><input type="radio" name="format" value="mov" />MOV</label>
+                <label class="radio-row"><input type="radio" name="format" value="gif" />GIF</label>
+              </div>
+            </div>
+            <div class="field">
+              <span class="group-label">Quality</span>
+              <div class="radio-list">
+                <label class="radio-row"><input type="radio" name="res" value="1280" />720p</label>
+                <label class="radio-row"><input type="radio" name="res" value="1920" checked />1080p <i>(recommended)</i></label>
+                <label class="radio-row"><input type="radio" name="res" value="2560" />1440p</label>
+              </div>
+            </div>
+          </div>
+          <span class="group-label sub-label">Custom speed <span class="sub-label-note">· used when Speed is set to Custom</span></span>
+          <div class="field-pair lock-while-recording">
+            <div class="field">
+              <label for="intervalInput">Take a photo every (seconds)</label>
+              <input type="number" id="intervalInput" min="0.2" max="3600" step="0.1" value="5" />
+            </div>
+            <div class="field">
+              <label for="fpsInput">Video frames per second</label>
+              <input type="number" id="fpsInput" min="5" max="60" step="1" value="30" />
+            </div>
           </div>
         </div>
 
-        <div class="field lock-while-recording">
-          <span class="group-label">Video quality</span>
-          <div class="radio-list">
-            <label class="radio-row"><input type="radio" name="res" value="1280" />720p</label>
-            <label class="radio-row"><input type="radio" name="res" value="1920" checked />1080p <i>(recommended)</i></label>
-            <label class="radio-row"><input type="radio" name="res" value="2560" />1440p</label>
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="folderInput">Save videos to</label>
-          <div class="field-row">
-            <input type="text" id="folderInput" readonly class="lock-while-recording" />
-            <button id="browseFolder" class="btn slim lock-while-recording">Browse&hellip;</button>
-            <button id="openFolderSettings" class="btn slim">Open</button>
-          </div>
-        </div>
-
-        <label class="check-row lock-while-recording">
-          <input type="checkbox" id="keepFrames" />
-          Keep the individual photos after the video is made
-        </label>
-
-        <div class="advanced-divider">Timers</div>
-        <div class="field lock-while-recording">
-          <label for="stampContent">Video timer shows</label>
-          <select id="stampContent">
-            <option value="elapsed">Elapsed time</option>
-            <option value="clock">Date &amp; time</option>
-            <option value="both">Both</option>
-          </select>
-        </div>
-        <div class="field-pair lock-while-recording">
-          <div class="field">
-            <label for="stampSize">Video Timer Size:</label>
-            <select id="stampSize">
-              <option value="small">Small</option>
-              <option value="medium">Medium</option>
-              <option value="large">Large</option>
+        <div class="settings-section">
+          <h3 class="section-title">Timer in the video</h3>
+          <div class="field lock-while-recording">
+            <label for="stampContent">Shows</label>
+            <select id="stampContent">
+              <option value="elapsed">Elapsed time</option>
+              <option value="clock">Date and time</option>
+              <option value="both">Both</option>
             </select>
           </div>
+          <div class="field-pair lock-while-recording">
+            <div class="field">
+              <label for="stampSize">Size</label>
+              <select id="stampSize">
+                <option value="small">Small</option>
+                <option value="medium">Medium</option>
+                <option value="large">Large</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="stampPos">Position</label>
+              <select id="stampPos">
+                <option value="topleft">Top left</option>
+                <option value="topright">Top right</option>
+                <option value="bottomleft">Bottom left</option>
+                <option value="bottomright">Bottom right</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3 class="section-title">Recording</h3>
+          <label class="check-row">
+            <input type="checkbox" id="hideFromRecording" checked />
+            Hide LapseCam from recordings
+          </label>
+          <p class="field-note indent" id="hideNote">Also hides it from screenshots and screen sharing.</p>
+          <label class="check-row lock-while-recording">
+            <input type="checkbox" id="floatingTimer" />
+            Show a floating timer on your screen while recording
+          </label>
+          <div class="field lock-while-recording">
+            <label for="autoStopHours">Stop recording after (hours, 0 = never)</label>
+            <input type="number" id="autoStopHours" min="0" max="24" step="0.5" value="0" />
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3 class="section-title">Saving</h3>
           <div class="field">
-            <label for="stampPos">Video Timer Position:</label>
-            <select id="stampPos">
-              <option value="topleft">Top left</option>
-              <option value="topright">Top right</option>
-              <option value="bottomleft">Bottom left</option>
-              <option value="bottomright">Bottom right</option>
+            <label for="folderInput">Save videos to</label>
+            <div class="field-row">
+              <input type="text" id="folderInput" readonly class="lock-while-recording" />
+              <button id="browseFolder" class="btn slim lock-while-recording" type="button">Browse&hellip;</button>
+              <button id="openFolderSettings" class="btn slim" type="button">Open</button>
+            </div>
+          </div>
+          <div class="field-pair">
+            <div class="field grow">
+              <label for="fileNamePrefix">File name starts with</label>
+              <input type="text" id="fileNamePrefix" maxlength="60" spellcheck="false" autocomplete="off" placeholder="Study Session" />
+            </div>
+            <div class="field">
+              <label for="fileNameTime">Then add</label>
+              <select id="fileNameTime">
+                <option value="start">Start time</option>
+                <option value="end">End time</option>
+                <option value="length">Length</option>
+              </select>
+            </div>
+          </div>
+          <p class="field-note">Example: <span id="fileNameExample" class="example-name"></span></p>
+          <label class="check-row lock-while-recording">
+            <input type="checkbox" id="keepFrames" />
+            Keep the individual photos after the video is made
+          </label>
+        </div>
+
+        <div class="settings-section">
+          <h3 class="section-title">General</h3>
+          <div class="field">
+            <label for="themeSelect">Theme</label>
+            <select id="themeSelect">
+              <option value="purple">LapsePurple (default)</option>
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
             </select>
           </div>
-        </div>
-        <label class="check-row lock-while-recording">
-          <input type="checkbox" id="floatingTimer" />
-          Show a floating timer on your screen while recording
-        </label>
-        <div class="field lock-while-recording">
-          <label for="autoStopHours">Stop recording after (hours, 0 = off)</label>
-          <input type="number" id="autoStopHours" min="0" max="24" step="0.5" value="0" />
-        </div>
-
-        <div class="advanced-divider">App</div>
-        <label class="check-row">
-          <input type="checkbox" id="checkForUpdates" checked />
-          Check for updates on launch
-        </label>
-
-        <div class="advanced-divider">Custom speed</div>
-        <p class="advanced-note">Only used when Speed is set to Custom.</p>
-        <div class="field-pair lock-while-recording">
-          <div class="field">
-            <label for="intervalInput">Take a photo every (seconds)</label>
-            <input type="number" id="intervalInput" min="0.2" max="3600" step="0.1" value="5" />
-          </div>
-          <div class="field">
-            <label for="fpsInput">Video frames per second</label>
-            <input type="number" id="fpsInput" min="5" max="60" step="1" value="30" />
-          </div>
+          <label class="check-row">
+            <input type="checkbox" id="checkForUpdates" checked />
+            Check for updates when LapseCam opens
+          </label>
         </div>
 
       </div>
     </div>
   </div>
 
-  <!-- Confirm dialog -->
-  <div class="modal-backdrop" id="confirmModal" hidden>
-    <div class="modal confirm" role="alertdialog" aria-labelledby="confirmTitle" aria-describedby="confirmMsg">
-      <header class="modal-header"><span id="confirmTitle">Change speed?</span></header>
+  <!-- Shared dialog: speed change, quit, unfinished recording -->
+  <div class="modal-backdrop" id="dialogModal" hidden>
+    <div class="modal confirm" role="alertdialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="dialogMsg">
+      <header class="modal-header"><span id="dialogTitle"></span></header>
       <div class="modal-body">
-        <p id="confirmMsg" class="confirm-msg"></p>
-        <div class="confirm-actions">
-          <button id="confirmCancel" class="btn" type="button">Cancel</button>
-          <button id="confirmOk" class="btn primary" type="button">Change speed</button>
-        </div>
+        <p id="dialogMsg" class="confirm-msg"></p>
+        <div class="confirm-actions" id="dialogActions"></div>
       </div>
     </div>
   </div>
@@ -273,7 +329,7 @@
     <div class="modal about">
       <header class="modal-header">
         <span>About LapseCam</span>
-        <button id="aboutX" class="modal-close" type="button" title="Close">&#10005;</button>
+        <button id="aboutX" class="modal-close" type="button" title="Close" aria-label="Close">&#10005;</button>
       </header>
       <div class="modal-body">
         <div class="about-head">

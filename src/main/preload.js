@@ -1,6 +1,12 @@
 'use strict';
 
 const { contextBridge, ipcRenderer } = require('electron');
+const { buildFileName } = require('./filename');
+
+function on(channel, cb) {
+  ipcRenderer.removeAllListeners(channel);
+  ipcRenderer.on(channel, (_e, payload) => cb(payload));
+}
 
 contextBridge.exposeInMainWorld('lapse', {
   platform: process.platform,
@@ -10,7 +16,12 @@ contextBridge.exposeInMainWorld('lapse', {
 
   listSources: () => ipcRenderer.invoke('sources:list'),
 
-  startSession: () => ipcRenderer.invoke('session:start'),
+  startSession: (meta) => ipcRenderer.invoke('session:start', meta),
+  updateSessionMeta: (partial) => ipcRenderer.send('session:meta', partial),
+  releaseSession: () => ipcRenderer.invoke('session:release'),
+  scanUnfinished: () => ipcRenderer.invoke('recovery:scan'),
+  renameOutput: (newBase) => ipcRenderer.invoke('file:rename', newBase),
+  fileNameExample: (opts, ext) => buildFileName(opts, ext),
   writeFrame: (sessionDir, index, arrayBuffer) =>
     ipcRenderer.invoke('frame:write', sessionDir, index, new Uint8Array(arrayBuffer)),
   encodeSession: (opts) => ipcRenderer.invoke('session:encode', opts),
@@ -45,8 +56,11 @@ contextBridge.exposeInMainWorld('lapse', {
   requestCameraPermission: () => ipcRenderer.invoke('permissions:camera'),
   openScreenPermissionSettings: () => ipcRenderer.invoke('permissions:openScreenSettings'),
 
-  onUpdateAvailable: (cb) => {
-    ipcRenderer.removeAllListeners('update:available');
-    ipcRenderer.on('update:available', (_e, info) => cb(info));
-  }
+  onUpdateAvailable: (cb) => on('update:available', cb),
+
+  onPowerSleep: (cb) => on('power:sleep', cb),
+  onPowerWake: (cb) => on('power:wake', cb),
+  onDisplayChanged: (cb) => on('display:changed', cb),
+  onCloseRequested: (cb) => on('app:close-requested', cb),
+  quitNow: () => ipcRenderer.send('app:quit')
 });

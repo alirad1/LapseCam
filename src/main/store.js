@@ -2,7 +2,9 @@
 
 const path = require('path');
 const os = require('os');
-const Store = require('electron-store');
+// electron-store is ESM-only from v9; electron's node loads it through require
+const storeModule = require('electron-store');
+const Store = storeModule.default || storeModule;
 
 // Windows keeps videos in ~/Videos, macOS in ~/Movies.
 const videosDirName = process.platform === 'darwin' ? 'Movies' : 'Videos';
@@ -27,6 +29,9 @@ const defaults = {
   blurRegions: [],
   outputFolder: defaultOutputFolder,
   keepFrames: false,
+  fileNamePrefix: 'Study Session',
+  fileNameTime: 'start',
+  hideFromRecording: true,
   autoStopHours: 0,
   checkForUpdates: true,
   dismissedVersion: ''
